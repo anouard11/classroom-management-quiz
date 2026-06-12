@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gender Clash: Group Work Management Battle</title>
+    <style>
+        :root {
+            --blue: #3b82f6;
+            --pink: #ec4899;
+            --dark: #05070a;
+            --light: #f8fafc;
+            --emerald: #10b981;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .team-score { text-align: center; }
+        .team-score.men { color: var(--blue); }
+        .team-score.women { color: var(--pink); }
+
+        .score-val {
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: block;
+            line-height: 1;
+        }
+
+        .center-brand { text-align: center; }
+        .center-brand h1 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--emerald);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--emerald), var(--blue));
+            color: white;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .timer-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: 900;
+            margin: 0 auto;
+            color: var(--warning);
+            border-top-color: var(--warning);
+            animation: rotate 20s linear infinite;
+        }
+
+        .question-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 1.4rem;
+            font-weight: 600;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            color: #fff;
+            position: relative;
+        }
+
+        .hard-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--danger);
+            color: white;
+            padding: 4px 15px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px var(--danger);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--emerald);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .turn-indicator {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 0 auto;
+            font-weight: 900;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .men-bg { background: var(--blue); color: white; }
+        .women-bg { background: var(--pink); color: white; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            header { padding: 0.8rem; }
+            .score-val { font-size: 1.8rem; }
+            .question-box { font-size: 1.1rem; padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="team-score men">
+            <small style="font-weight: 800; opacity: 0.6;">TEAM MEN</small>
+            <span id="score-men" class="score-val">0</span>
+        </div>
+        <div class="center-brand">
+            <h1>Group Battle</h1>
+            <small style="color: #64748b; font-weight: 700;">ROUND <span id="current-round">0</span> / 12</small>
+        </div>
+        <div class="team-score women">
+            <small style="font-weight: 800; opacity: 0.6;">TEAM WOMEN</small>
+            <span id="score-women" class="score-val">0</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <section id="screen-start" class="screen active">
+            <h2 style="font-size: 3.5rem; font-weight: 900; letter-spacing: -2px;">GENDER<br><span style="color: var(--emerald)">CLASH</span></h2>
+            <p style="color: #94a3b8; font-size: 1.1rem;">Group Management Assessment</p>
+            <div style="background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <p style="line-height: 1.6;">10 Standards Rounds + 2 <b>Very Very Hard</b> Bonus Rounds.<br>Only the most elite managers will survive.</p>
+            </div>
+            <button class="btn btn-primary" onclick="startGame()">Start the Battle</button>
+        </section>
+
+        <!-- Game Screen -->
+        <section id="screen-game" class="screen">
+            <div id="turn-display" class="turn-indicator">TEAM MEN'S TURN</div>
+            <div class="timer-circle" id="timer">20</div>
+            <div class="question-box" id="question-container">
+                <div id="hard-label" class="hard-badge" style="display: none;">VERY VERY HARD</div>
+                <span id="question-text">Loading...</span>
+            </div>
+            <div class="options-grid" id="options-container"></div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="screen-result" class="screen">
+            <div id="round-feedback">
+                <h2 id="feedback-title" style="font-size: 3rem; font-weight: 900;">CORRECT</h2>
+                <div style="margin-top: 1rem; color: #94a3b8;">
+                    <p id="feedback-text" style="font-size: 1.2rem;"></p>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="next-btn" onclick="nextStep()">Continue Clash</button>
+        </section>
+
+        <!-- Final Screen -->
+        <section id="screen-final" class="screen">
+            <h2 style="font-size: 1rem; letter-spacing: 5px; color: var(--emerald); font-weight: 900;">BATTLE OVER</h2>
+            <h1 id="winner-text" style="margin: 0.5rem 0; font-size: 4rem; font-weight: 900; line-height: 1;">MEN WIN</h1>
+            <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 20px; margin: 1.5rem 0; border: 1px solid rgba(255,255,255,0.1);">
+                <p id="final-stats" style="font-size: 1.5rem; font-weight: 700;"></p>
+            </div>
+            <button class="btn btn-primary" onclick="location.reload()">Reset Arena</button>
+        </section>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "What is the primary benefit for shy students in group work?", a: ["They don't have to talk", "They feel safer in smaller circles", "The teacher ignores them", "They can do the writing only"], correct: 1 },
+            { q: "Which role is responsible for ensuring the group finishes on time?", a: ["Leader", "Presenter", "Timekeeper", "Writer"], correct: 2 },
+            { q: "What is a major challenge where one student does all the work?", a: ["Dominant Students", "Unequal Participation", "Peer Learning", "Facilitation"], correct: 1 },
+            { q: "The teacher's role in group work is mainly to be a:", a: ["Lecturer", "Facilitator & Observer", "Passive Bystander", "Strict Grader"], correct: 1 },
+            { q: "Which skill is most practiced during group discussions?", a: ["Silent Reading", "Grammar Drills", "Communication & Teamwork", "Individual Writing"], correct: 2 },
+            { q: "Why should teachers 'monitor' during group work?", a: ["To catch students sleeping", "To provide support & keep focus", "To grade every single word", "To join a group and do the work"], correct: 1 },
+            { q: "In the 'Restaurant Dialogue' example, what is the 'Writer's' job?", a: ["Act as the waiter", "Create the script", "Keep the time", "Present to the class"], correct: 1 },
+            { q: "Group work is defined as students working together to:", a: ["Compete against each other", "Sit in a circle quietly", "Achieve shared learning goals", "Copy from one textbook"], correct: 2 },
+            { q: "A teacher should 'check understanding' of instructions:", a: ["After the task is finished", "Only if students ask", "Before the clock starts", "At the end of the day"], correct: 2 },
+            { q: "What is the result of 'Off-Topic' discussions?", a: ["Better creativity", "Increased noise & loss of focus", "Faster task completion", "Higher grades"], correct: 1 },
+            // VERY VERY HARD QUESTIONS
+            { 
+                q: "Which specific pedagogical tension describes a teacher's shift from 'Sage on the Stage' to 'Guide on the Side'?", 
+                a: ["Direct Instruction vs. Task Scaffolding", "The Paradox of Non-Interventionist Facilitation", "Behaviorist Conditioning", "The Collaborative Output Hypothesis"], 
+                correct: 1, 
+                hard: true 
+            },
+            { 
+                q: "In high-level cooperative learning, what is the 'Social Loafing' effect and how is it most effectively mitigated?", 
+                a: ["Students resting; solved by shorter timers", "Students avoiding work; solved by Individual Accountability roles", "Students talking too much; solved by teacher presence", "Students getting bored; solved by changing groups"], 
+                correct: 1, 
+                hard: true 
+            }
+        ];
+
+        let state = {
+            round: 1,
+            turn: 'men',
+            scores: { men: 0, women: 0 },
+            timer: 20,
+            interval: null,
+            currentQuestionIdx: 0,
+            totalQuestions: 12
+        };
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startGame() {
+            state.round = 1;
+            state.scores = { men: 0, women: 0 };
+            state.currentQuestionIdx = 0;
+            state.turn = 'men';
+            updateUI();
+            loadQuestion();
+            showScreen('screen-game');
+        }
+
+        function loadQuestion() {
+            const q = questions[state.currentQuestionIdx];
+            document.getElementById('question-text').innerText = q.q;
+            
+            // Hard label handling
+            const label = document.getElementById('hard-label');
+            label.style.display = q.hard ? 'block' : 'none';
+            if (q.hard) {
+                document.getElementById('question-container').style.borderColor = "var(--danger)";
+            } else {
+                document.getElementById('question-container').style.borderColor = "rgba(255,255,255,0.05)";
+            }
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            state.timer = 20;
+            document.getElementById('timer').innerText = state.timer;
+            clearInterval(state.interval);
+            state.interval = setInterval(() => {
+                state.timer--;
+                document.getElementById('timer').innerText = state.timer;
+                if (state.timer <= 0) handleAnswer(-1);
+            }, 1000);
+        }
+
+        function handleAnswer(choiceIdx) {
+            clearInterval(state.interval);
+            const q = questions[state.currentQuestionIdx];
+            const isCorrect = choiceIdx === q.correct;
+            
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                state.scores[state.turn]++;
+                title.innerText = q.hard ? "LEGENDARY! 🔥" : "CORRECT";
+                title.style.color = "#10b981";
+                text.innerText = `Point for Team ${state.turn.toUpperCase()}! They master the complex layers of management.`;
+            } else {
+                title.innerText = choiceIdx === -1 ? "TIME'S UP" : "FAILED";
+                title.style.color = "#ef4444";
+                text.innerText = `Correct answer: ${q.a[q.correct]}`;
+            }
+
+            updateUI();
+            showScreen('screen-result');
+        }
+
+        function nextStep() {
+            state.turn = (state.turn === 'men') ? 'women' : 'men';
+            state.currentQuestionIdx++;
+
+            if (state.currentQuestionIdx >= state.totalQuestions) {
+                endGame();
+            } else {
+                state.round = state.currentQuestionIdx + 1;
+                updateUI();
+                loadQuestion();
+                showScreen('screen-game');
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('score-men').innerText = state.scores.men;
+            document.getElementById('score-women').innerText = state.scores.women;
+            document.getElementById('current-round').innerText = state.currentQuestionIdx + 1;
+            
+            const turnDisp = document.getElementById('turn-display');
+            turnDisp.innerText = `TEAM ${state.turn.toUpperCase()}'S TURN`;
+            turnDisp.className = 'turn-indicator ' + (state.turn === 'men' ? 'men-bg' : 'women-bg');
+        }
+
+        function endGame() {
+            let winText = "";
+            const stats = `Men: ${state.scores.men} | Women: ${state.scores.women}`;
+            
+            if (state.scores.men > state.scores.women) {
+                winText = "TEAM MEN DOMINANCE";
+            } else if (state.scores.women > state.scores.men) {
+                winText = "TEAM WOMEN DOMINANCE";
+            } else {
+                winText = "A LEGENDARY DRAW";
+            }
+            
+            document.getElementById('winner-text').innerText = winText;
+            document.getElementById('final-stats').innerText = stats;
+            showScreen('screen-final');
+        }
+    </script>
+</body>
+</html>
